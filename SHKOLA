@@ -29,7 +29,8 @@ protected:
 public:
     User() {}
     User(string l, string p, string n, string a, string ph)
-        : login(l), password(p), name(n), address(a), phone(ph) {}
+        : login(l), password(p), name(n), address(a), phone(ph) {
+    }
     string getLogin() const { return login; }
     string getPassword() const { return password; }
 };
@@ -38,7 +39,7 @@ class System {
     vector<User> users;
     vector<Test> tests;
     string adminLogin = "admin";
-    string adminPass = encrypt("1234"); 
+    string adminPass = encrypt("1234");
 public:
     void loadUsers() {
         ifstream f("users.txt");
@@ -58,50 +59,50 @@ public:
 
     void registerUser() {
         string l, p, n, a, ph;
-        cout << "Логін: "; cin >> l;
+        cout << "Login: "; cin >> l;
         for (auto& u : users)
-            if (u.getLogin() == l) { cout << "Такий логін вже існує!\n"; return; }
-        cout << "Пароль: "; cin >> p;
-        cout << "ПІБ: "; cin.ignore(); getline(cin, n);
-        cout << "Адреса: "; getline(cin, a);
-        cout << "Телефон: "; getline(cin, ph);
+            if (u.getLogin() == l) { cout << "takiy login yzhe est'!\n"; return; }
+        cout << "Parol': "; cin >> p;
+        cout << "PIB: "; cin.ignore(); getline(cin, n);
+        cout << "Adress: "; getline(cin, a);
+        cout << "Telefon': "; getline(cin, ph);
         users.push_back(User(l, encrypt(p), n, a, ph));
         saveUsers();
-        cout << " Реєстрація успішна!\n";
+        cout << " Registracia yspechna!\n";
     }
 
     bool loginUser() {
         string l, p;
-        cout << "Логін: "; cin >> l;
-        cout << "Пароль: "; cin >> p;
+        cout << "Login: "; cin >> l;
+        cout << "Parol': "; cin >> p;
 
         if (l == adminLogin && encrypt(p) == adminPass) {
-            cout << "Вхід як адміністратор!\n";
+            cout << "Vxod kak administrator!\n";
             adminMenu();
             return true;
         }
 
         for (auto& u : users) {
             if (u.getLogin() == l && u.getPassword() == encrypt(p)) {
-                cout << " Вхід успішний! Вітаємо, " << l << "!\n";
+                cout << " Vxod yspechniy!, " << l << "!\n";
                 guestMenu();
                 return true;
             }
         }
-        cout << " Невірний логін або пароль!\n";
+        cout << " Neverniy login ili parol'!\n";
         return false;
     }
 
     void guestMenu() {
-        cout << "\n--- Меню гостя ---\n";
-        cout << "1. Пройти тест\n2. Вихід\n> ";
+        cout << "\n--- Menu gostya ---\n";
+        cout << "1. Prouti test\n2. Vuxod\n> ";
         int ch; cin >> ch;
         if (ch == 1) takeTest();
     }
 
     void adminMenu() {
-        cout << "\n--- Меню адміністратора ---\n";
-        cout << "1. Додати тест\n2. Переглянути користувачів\n3. Вихід\n> ";
+        cout << "\n--- Meny admina ---\n";
+        cout << "1. Dobavit' test\n2. Posmotret' pol'zovateley\n3. Vuxod\n> ";
         int ch; cin >> ch;
         if (ch == 1) addTest();
         else if (ch == 2) showUsers();
@@ -109,53 +110,53 @@ public:
 
     void addTest() {
         Test t;
-        cout << "Назва тесту: "; cin >> t.name;
-        int qn; cout << "Кількість питань: "; cin >> qn;
+        cout << "Nazvanie testa: "; cin >> t.name;
+        int qn; cout << "Kol-vo voporosov: "; cin >> qn;
         cin.ignore();
         for (int i = 0; i < qn; i++) {
             Question q;
-            cout << "\nПитання " << i+1 << ": "; getline(cin, q.text);
+            cout << "\nVopros " << i + 1 << ": "; getline(cin, q.text);
             for (int j = 0; j < 4; j++) {
                 string ans;
-                cout << "Відповідь " << j+1 << ": "; getline(cin, ans);
+                cout << "Otvet " << j + 1 << ": "; getline(cin, ans);
                 q.answers.push_back(ans);
             }
-            cout << "Номер правильної відповіді (1-4): ";
+            cout << "Nomer pravil'nogo otveta (1-4): ";
             cin >> q.correct; cin.ignore();
             t.questions.push_back(q);
         }
         tests.push_back(t);
-        cout << " Тест додано!\n";
+        cout << " Test dobavlen'!\n";
     }
 
     void takeTest() {
         if (tests.empty()) {
-            cout << "Немає доступних тестів.\n"; return;
+            cout << "Nety dostypnix testov.\n"; return;
         }
-        cout << "Доступні тести:\n";
+        cout << "Dostypnie testu:\n";
         for (int i = 0; i < tests.size(); i++)
-            cout << i+1 << ". " << tests[i].name << endl;
-        int ch; cout << "Оберіть тест: "; cin >> ch; ch--;
+            cout << i + 1 << ". " << tests[i].name << endl;
+        int ch; cout << "Vuberite test: "; cin >> ch; ch--;
         int correct = 0;
         for (int i = 0; i < tests[ch].questions.size(); i++) {
             auto& q = tests[ch].questions[i];
             cout << "\n" << q.text << endl;
             for (int j = 0; j < q.answers.size(); j++)
-                cout << j+1 << ". " << q.answers[j] << endl;
-            int ans; cout << "Ваша відповідь: "; cin >> ans;
+                cout << j + 1 << ". " << q.answers[j] << endl;
+            int ans; cout << "Vash' otvet: "; cin >> ans;
             if (ans == q.correct) correct++;
         }
         int total = tests[ch].questions.size();
         double percent = (double)correct / total * 100;
         int mark = (int)(percent / 100 * 12);
-        cout << "\n Результат: " << correct << "/" << total
-             << " (" << percent << "%) Оцінка: " << mark << "/12\n";
+        cout << "\n Rezyl'tat: " << correct << "/" << total
+            << " (" << percent << "%) Ocenka: " << mark << "/12\n";
     }
 
     void showUsers() {
-        cout << "\n--- Список користувачів ---\n";
+        cout << "\n--- Spusok pol'zovayeley ---\n";
         for (auto& u : users)
-            cout << "Логін: " << u.getLogin() << endl;
+            cout << "Login: " << u.getLogin() << endl;
     }
 };
 
@@ -166,7 +167,7 @@ int main() {
 
     cout << "--- Система тестування ---\n";
     while (true) {
-        cout << "\n1. Увійти\n2. Зареєструватися\n3. Вихід\n> ";
+        cout << "\n1. Vouti\n2. Zaragestrirovat'sya\n3. Vuxod\n> ";
         int c; cin >> c;
         if (c == 1) s.loginUser();
         else if (c == 2) s.registerUser();
